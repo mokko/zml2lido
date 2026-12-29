@@ -3,17 +3,19 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:z="http://www.zetcom.com/ria/ws/module"
-    exclude-result-prefixes="z"
+    xmlns:func="http://func"
+    exclude-result-prefixes="z func"
     xsi:schemaLocation="http://www.lido-schema.org http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd">
     <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" />
     <xsl:strip-space elements="*" />
 
 	<xsl:template name="titleWrap">
+		<xsl:variable name="titles" select="func:displayItems(z:repeatableGroup[@name='ObjObjectTitleGrp'])"/>
         <lido:titleWrap>
 			<!-- Wenn ein Titel, dann nutze ihn, sonst Sachbegriff--> 
 			<xsl:choose>
-				<xsl:when test="z:repeatableGroup[@name='ObjObjectTitleGrp']/z:repeatableGroupItem">
-					<xsl:apply-templates select="z:repeatableGroup[@name='ObjObjectTitleGrp']/z:repeatableGroupItem"/>
+				<xsl:when test="$titles">
+					<xsl:apply-templates select="$titles"/>
 				</xsl:when>
 				<xsl:otherwise>
 					<!--xsl:message>
@@ -66,7 +68,7 @@
 			<xsl:choose>
 				<!--Titel vorhanden-->
 				<xsl:when test="not (z:dataField[@name = 'TitleTxt']/z:value[normalize-space(.)=''])">
-					<!-- TODO: sort for multiple titles missing -->
+					<xsl:call-template name="sortorderAttribute"/>
 					<xsl:attribute name="lido:type">
 						<xsl:choose>
 							<xsl:when test="normalize-space(z:vocabularyReference[@name = 'TypeVoc']/z:vocabularyReferenceItem/@name) ne ''">

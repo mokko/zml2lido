@@ -11,6 +11,21 @@
 	xsi:schemaLocation="http://www.lido-schema.org http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd"
 	exclude-result-prefixes="z func fn rdf skos">
 
+	<!-- SortLnu für Titel, Maße und Aufschriften: Leere Sortierungen
+		auslassen. Gibt es eine 0, nur die Einträge mit 0 ausgeben. -->
+	<xsl:function name="func:displayItems" as="element(z:repeatableGroupItem)*">
+		<xsl:param name="group" as="element(z:repeatableGroup)*"/>
+		<xsl:variable name="items" select="$group/z:repeatableGroupItem[
+			z:dataField[@name='SortLnu']/z:value[normalize-space(.) ne '']
+		]"/>
+		<xsl:variable name="preferred" select="$items[
+			z:dataField[@name='SortLnu']/z:value[number(.) = 0]
+		]"/>
+		<xsl:perform-sort select="if ($preferred) then $preferred else $items">
+			<xsl:sort select="z:dataField[@name='SortLnu']/z:value" data-type="number"/>
+		</xsl:perform-sort>
+	</xsl:function>
+
 	<!-- 
 		Man kann die ISIL in MuseumPlus unter der PK-DS der verwaltenden Institution im Register Normdaten nachgucken
 	-->
