@@ -3,7 +3,8 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:z="http://www.zetcom.com/ria/ws/module"
-    exclude-result-prefixes="z"
+    xmlns:func="http://func"
+    exclude-result-prefixes="z func"
     xsi:schemaLocation="http://www.lido-schema.org http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd">
 
     <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" />
@@ -14,36 +15,9 @@
 	-->
 
 	<xsl:template name="objectMeasurementsWrap">
-		<xsl:variable name="sortSeq" select="z:repeatableGroup[
-			@name='ObjDimAllGrp'
-		]/z:repeatableGroupItem/z:dataField[
-			@name = 'SortLnu'
-		]/z:value"/>
-
-		<!--xsl:message>
-			<xsl:text>***********fvh: </xsl:text>
-			<xsl:value-of select="$sortSeq"/>
-		</xsl:message-->
-	
-		<xsl:choose>
-			<!-- wenn mindst. ein Eintrag sortLMU = 0, dann spiele alle records aus mit sortLMU=0-->
-			<xsl:when test="$sortSeq = 0">
-				<lido:objectMeasurementsWrap>
-					<xsl:apply-templates select="z:repeatableGroup[@name='ObjDimAllGrp']/z:repeatableGroupItem[
-						z:dataField[@name = 'SortLnu']/z:value = '0'
-					]"/>
-				</lido:objectMeasurementsWrap>
-			</xsl:when>
-			<xsl:otherwise>
-				<!--xsl:message>ObjDimAllGrp sortLnu kein Eintrag mit 0</xsl:message-->
-				<!-- kein Eintrag hat sortLMU=0. Dann spiele alle Einträge aus, wo sortLMU nicht empty string ist.-->
-				<lido:objectMeasurementsWrap>
-					<xsl:apply-templates select="z:repeatableGroup[@name='ObjDimAllGrp']/z:repeatableGroupItem[
-						z:dataField[@name='SortLnu']/z:value != ''
-					]"/>
-				</lido:objectMeasurementsWrap>
-			</xsl:otherwise>
-		</xsl:choose>
+		<lido:objectMeasurementsWrap>
+			<xsl:apply-templates select="func:displayItems(z:repeatableGroup[@name='ObjDimAllGrp'])"/>
+		</lido:objectMeasurementsWrap>
     </xsl:template>
 
 	<xsl:template match="z:repeatableGroup[@name='ObjDimAllGrp']/z:repeatableGroupItem">

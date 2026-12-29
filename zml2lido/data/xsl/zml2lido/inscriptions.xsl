@@ -3,7 +3,8 @@
     xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:z="http://www.zetcom.com/ria/ws/module"
-    exclude-result-prefixes="z"
+    xmlns:func="http://func"
+    exclude-result-prefixes="z func"
     xsi:schemaLocation="http://www.lido-schema.org http://www.lido-schema.org/schema/v1.0/lido-v1.0.xsd">
     <xsl:output method="xml" version="1.0" encoding="UTF-8" indent="yes" />
     <xsl:strip-space elements="*" />
@@ -36,16 +37,12 @@
 
 	<xsl:template match="z:repeatableGroup[@name='ObjLabelObjectGrp']">
 		<lido:inscriptionsWrap>
-			<!--xsl:message>
-				<xsl:text>sorttest: </xsl:text>
-				<xsl:value-of select="z:repeatableGroupItem/z:dataField[@name='SortLnu']"/>
-			</xsl:message-->
-			<xsl:apply-templates select="z:repeatableGroupItem[z:dataField[@name='SortLnu']/z:value ne '']">
-				<!-- sorting untested-->
-				<xsl:sort select="z:repeatableGroupItem/z:dataField[@name='SortLnu']"/>
-			</xsl:apply-templates>
-			<xsl:apply-templates select="z:repeatableGroupItem/z:dataField[@name='TransliterationClb']/z:value"/>
-			<xsl:apply-templates select="z:repeatableGroupItem/z:dataField[@name='TranslationClb']/z:value"/>
+			<xsl:variable name="items" select="func:displayItems(.)"/>
+			<xsl:apply-templates select="$items"/>
+			<xsl:apply-templates select="for $item in $items return
+				$item/z:dataField[@name='TransliterationClb']/z:value"/>
+			<xsl:apply-templates select="for $item in $items return
+				$item/z:dataField[@name='TranslationClb']/z:value"/>
 		</lido:inscriptionsWrap>
 	</xsl:template>
 
@@ -55,17 +52,13 @@
 		-->
 
 		<lido:inscriptions>
-			<xsl:attribute name="lido:sortorder"><!--as="xs:number"-->
-				<xsl:value-of select="z:dataField[@name='SortLnu']/z:value"/>
-			</xsl:attribute>
-			<xsl:variable name="type" select="z:vocabularyReference/z:vocabularyReferenceItem/z:formattedValue"/>
-			<!--xsl:message>
-				<xsl:text>Aufschriftstyp: </xsl:text>
-				<xsl:value-of select="$type"/>				
-			</xsl:message-->
-			<xsl:attribute name="lido:type">
-				<xsl:value-of select="$type"/>
-			</xsl:attribute>
+			<xsl:call-template name="sortorderAttribute"/>
+			<xsl:variable name="type" select="z:vocabularyReference[
+				@instanceName='ObjLabelObjectTypeVgr' or (@name='TypeVoc' and not(@instanceName))
+			]/z:vocabularyReferenceItem/z:formattedValue"/>
+			<xsl:if test="$type">
+				<xsl:attribute name="lido:type" select="$type"/>
+			</xsl:if>
 
 			<xsl:comment>
 			For SMB, inscriptions can be external or internal to the object as determined
